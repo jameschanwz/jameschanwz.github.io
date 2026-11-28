@@ -15,61 +15,37 @@
 const PLACES = [
   // ---------- Coffee shops ----------
   {
-    name: "State Of Mind",
+    name: "Blk 291 Yishun St 22 coffeeshop",
     type: "coffee",
-    lat: 1.42529, lng: 103.83665,
-    rating: null,
-    review: "Sample entry. Add your review here.",
+    lat: 1.43623, lng: 103.83703,
+    rating: 3,
+    review: "Chee kueh and wanton mee are not bad.",
     visited: ""
   },
   {
-    name: "ZUS Coffee (Northpoint City)",
+    name: "Blk 461 Yishun Ave 6 coffeeshop",
     type: "coffee",
-    lat: 1.42933, lng: 103.83601,
-    rating: null,
-    review: "Sample entry. Add your review here.",
-    visited: ""
-  },
-  {
-    name: "The Coffee Bean & Tea Leaf (Northpoint City South Wing)",
-    type: "coffee",
-    lat: 1.42875, lng: 103.83609,
-    rating: null,
-    review: "Sample entry. Add your review here.",
+    lat: 1.42820, lng: 103.84990,
+    rating: 3,
+    review: "Basil King and OrangeRoaster char siew are not bad.",
     visited: ""
   },
 
   // ---------- Playgrounds ----------
   {
-    name: "Yishun Park playground",
-    type: "playground",
-    lat: 1.42596, lng: 103.84389,
-    rating: null,
-    review: "Sample entry. Add your review here.",
-    visited: ""
-  },
-  {
-    name: "Oasis Waterpark @ Nee Soon East",
-    type: "playground",
-    lat: 1.43029, lng: 103.84126,
-    rating: null,
-    review: "Sample entry. Add your review here.",
-    visited: ""
-  },
-  {
-    name: "Yishun Neighbourhood Park playground",
+    name: "Swings park playground (Blk 291)",
     type: "playground",
     lat: 1.43734, lng: 103.83567,
-    rating: null,
-    review: "Sample entry. Add your review here.",
+    rating: 3,
+    review: "Next to the Blk 291 coffeeshop.",
     visited: ""
   },
   {
-    name: "Goodlink Park playground",
+    name: "Everspring Park playground",
     type: "playground",
-    lat: 1.42730, lng: 103.82535,
-    rating: null,
-    review: "Sample entry. Add your review here.",
+    lat: 1.42745, lng: 103.85135,
+    rating: 3,
+    review: "Bug theme. Interesting, but a lot of ants.",
     visited: ""
   }
 ];
