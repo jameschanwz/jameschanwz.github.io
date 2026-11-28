@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yishun Coffee &amp; Playgrounds · James Chan</title>
+  <meta name="description" content="A map of coffee shops and playgrounds in Yishun that I've visited, with my reviews.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --border: #ececec;
+      --coffee: #8a5a3b;
+      --coffee-bg: #f6e7d8;
+      --play: #2f8f4e;
+      --play-bg: #dff3e4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    header {
+      padding: 18px 24px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 18px;
+    }
+    .home { font-weight: 700; font-size: 1.05rem; }
+    .home:hover { opacity: 0.6; }
+    h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    /* Filters */
+    .filters { display: flex; gap: 8px; padding: 4px 24px 14px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .chip.on { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Layout: map + list */
+    .layout {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 0 24px 24px;
+      gap: 20px;
+    }
+    #map {
+      flex: 1;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      min-height: 400px;
+    }
+    .list {
+      width: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease;
+    }
+    .item:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.07); }
+    .item-top { display: flex; align-items: center; gap: 8px; }
+    .item h2 { font-size: 0.98rem; font-weight: 700; }
+    .item p { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag.coffee { background: var(--coffee-bg); color: var(--coffee); }
+    .tag.playground { background: var(--play-bg); color: var(--play); }
+
+    .stars { color: #e6a700; font-size: 0.9rem; letter-spacing: 1px; margin-top: 4px; }
+    .unrated { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+    .visited { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Map pins */
+    .pin {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .pin.coffee { background: var(--coffee-bg); }
+    .pin.playground { background: var(--play-bg); }
+
+    /* Popup */
+    .leaflet-popup-content { margin: 12px 14px; font-family: inherit; }
+    .leaflet-popup-content h3 { font-size: 1rem; margin-bottom: 4px; }
+    .leaflet-popup-content p { margin: 6px 0 0; font-size: 0.9rem; }
+
+    /* Phones: map on top, list below */
+    @media (max-width: 760px) {
+      header, .filters { padding-left: 16px; padding-right: 16px; }
+      .layout { flex-direction: column; padding: 0 16px 24px; }
+      #map { flex: none; height: 55vh; min-height: 300px; }
+      .list { width: 100%; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="home" href="/">← James Chan</a>
+    <h1>Yishun coffee &amp; playgrounds</h1>
+  </header>
+
+  <div class="filters">
+    <button class="chip on" data-filter="all">All</button>
+    <button class="chip" data-filter="coffee">☕ Coffee</button>
+    <button class="chip" data-filter="playground">🛝 Playgrounds</button>
+  </div>
+
+  <div class="layout">
+    <div id="map"></div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="places.js"></script>
+  <script>
+    const ICON = { coffee: "☕", playground: "🛝" };
+    const LABEL = { coffee: "Coffee", playground: "Playground" };
+
+    // Make text safe to put into the page
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function ratingHtml(r) {
+      if (!r) return '<div class="unrated">Not rated yet</div>';
+      const n = Math.max(1, Math.min(5, Math.round(r)));
+      return `<div class="stars" aria-label="${n} out of 5">${"★".repeat(n)}${"☆".repeat(5 - n)}</div>`;
+    }
+
+    // Map
+    const map = L.map("map", { scrollWheelZoom: true }).setView([1.4290, 103.8360], 15);
+    // Free Singapore government basemap (OneMap). Attribution is required.
+    L.tileLayer("https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png", {
+      minZoom: 11,
+      maxZoom: 19,
+      attribution: '<a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener">OneMap</a> &copy; contributors | <a href="https://www.sla.gov.sg/" target="_blank" rel="noopener">Singapore Land Authority</a>'
+    }).addTo(map);
+
+    // Pins and list cards
+    const listEl = document.getElementById("list");
+    const entries = PLACES.map(p => {
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="pin ${p.type}">${ICON[p.type] || "📍"}</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -16]
+      });
+      const popup = `
+        <h3>${esc(p.name)}</h3>
+        <span class="tag ${p.type}">${LABEL[p.type] || ""}</span>
+        ${ratingHtml(p.rating)}
+        <p>${esc(p.review)}</p>
+        ${p.visited ? `<div class="visited">Visited ${esc(p.visited)}</div>` : ""}`;
+      const marker = L.marker([p.lat, p.lng], { icon }).bindPopup(popup);
+
+      const card = document.createElement("div");
+      card.className = "item";
+      card.innerHTML = `
+        <div class="item-top"><h2>${esc(p.name)}</h2><span class="tag ${p.type}">${LABEL[p.type] || ""}</span></div>
+        ${ratingHtml(p.rating)}
+        <p>${esc(p.review)}</p>`;
+      card.addEventListener("click", () => {
+        map.flyTo([p.lat, p.lng], 17, { duration: 0.6 });
+        setTimeout(() => marker.openPopup(), 650);
+        if (window.innerWidth <= 760) document.getElementById("map").scrollIntoView({ behavior: "smooth" });
+      });
+
+      return { p, marker, card };
+    });
+
+    // Filter buttons
+    function show(filter) {
+      listEl.innerHTML = "";
+      const shown = [];
+      entries.forEach(e => {
+        const visible = filter === "all" || e.p.type === filter;
+        if (visible) {
+          e.marker.addTo(map);
+          listEl.appendChild(e.card);
+          shown.push([e.p.lat, e.p.lng]);
+        } else {
+          map.removeLayer(e.marker);
+        }
+      });
+      if (shown.length) map.fitBounds(shown, { padding: [40, 40], maxZoom: 16 });
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.filter === filter));
+    }
+    document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => show(c.dataset.filter)));
+    show("all");
+  </script>
+</body>
+</html>
