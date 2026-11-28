@@ -1,40 +1,166 @@
----
-layout: default
-title: James Chan
----
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>James Chan</title>
+  <meta name="description" content="Small web apps by James Chan.">
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --card: #ffffff;
+      --border: #ececec;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
 
-<div class="container" style="max-width:960px;">
-	<center><img src="assets/james photoshoot square.jpg" class="img-fluid" style="border-radius:50%;align-content:center;max-height:240px;" alt="profile photo"></center>
-</div>
-<div class="container" style="max-width:960px;">
-			<p><h4>Hi, I'm James</h4></p>
-			<p>Husband. Father. Wing Tsun Student. Lawyer. Singapore.</p>
-			
-			<p>I do my best work when I am empowering others to solve problems; finding structure in complex ideas; and thinking about building a better world.</p>
+    /* Header */
+    header {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .home {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+    .home:hover { opacity: 0.6; }
 
-			<p>In my free time, you can find me training martial arts, playing board games, or drinking coffee.</p> 
-			
-			<p>Connect with me by subscribing to my newsletter!</p>
-			</br>
+    /* Intro */
+    .intro {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 24px 40px;
+      text-align: center;
+    }
+    .intro h1 {
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .intro p {
+      margin-top: 12px;
+      font-size: 1.15rem;
+      color: var(--muted);
+    }
 
-</div>
+    /* App grid */
+    .grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 28px;
+    }
+    .app {
+      display: block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .app:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    }
+    .thumb {
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+    .info { padding: 14px 16px 16px; }
+    .info h2 { font-size: 1.05rem; font-weight: 700; }
+    .info p { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
 
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 0 16px 48px; }
+      .thumb { font-size: 2rem; }
+      .info { padding: 10px 12px 12px; }
+      .info h2 { font-size: 0.95rem; }
+      .info p { font-size: 0.8rem; }
+    }
 
-	
-	<div class="container" style="max-width:960px;">
-		<h4>Personal Projects</h4>
-		<p><b><a href="https://ideotheticflow.substack.com/">Ideothetic Flow</a>: My personal newsletter</b></p>
-		<p>My personal newsletter where I share personal updates and my reflections on life, most often around finding an internal sense of security, and directing energy towards being kinder to others.</p>
-		</br>
-		<p><b>Legislative Assistant to MP Louis Ng</b></p>
-		<p>I volunteer with MP Louis Ng's team working on parliamentary questions and speeches, and advocating for improvements to law and policy in Singapore. I focus on food donation, the environment, workplace improvement, and parenting. Do reach out to share your thoughts on policy, or if you have issues I can help raise.</p> 
-		</br>
-<p><a href="https://workwizardsg.carrd.co/"><b>Employment Law Clinic</b></a></p>
-		<p>I provide free consults on workplace and employment legal issues such as reviewing a new employment contract, helping with resignations, or difficult workplace situations. Drop me an email at workwizard@gmail.com and I'd be happy to see how I can help.</p>
-	</div>
-		
+    /* Placeholder tiles */
+    .app.soon { cursor: default; }
+    .app.soon:hover { transform: none; box-shadow: none; }
+    .app.soon .thumb { color: rgba(0, 0, 0, 0.25); }
 
-		
+    /* Footer */
+    footer {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    footer a { margin: 0 8px; }
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
 
+  <header>
+    <a class="home" href="/">James Chan</a>
+  </header>
 
+  <section class="intro">
+    <h1>Hello, I'm James.</h1>
+    <p>Small web apps I've made. More coming soon.</p>
+  </section>
 
+  <main class="grid">
+    <!--
+      To add an app:
+      1. Put it in its own folder, e.g. /apps/my-app/index.html
+      2. Copy one tile below, change href, emoji, colour, name and description
+      3. Remove the "soon" class so the tile becomes clickable
+    -->
+    <a class="app soon" href="#">
+      <div class="thumb" style="background:#ffe5d9;">?</div>
+      <div class="info"><h2>Coming soon</h2><p>App #1</p></div>
+    </a>
+    <a class="app soon" href="#">
+      <div class="thumb" style="background:#dceefb;">?</div>
+      <div class="info"><h2>Coming soon</h2><p>App #2</p></div>
+    </a>
+    <a class="app soon" href="#">
+      <div class="thumb" style="background:#e3f5e1;">?</div>
+      <div class="info"><h2>Coming soon</h2><p>App #3</p></div>
+    </a>
+    <a class="app soon" href="#">
+      <div class="thumb" style="background:#f3e8ff;">?</div>
+      <div class="info"><h2>Coming soon</h2><p>App #4</p></div>
+    </a>
+    <a class="app soon" href="#">
+      <div class="thumb" style="background:#fff6cc;">?</div>
+      <div class="info"><h2>Coming soon</h2><p>App #5</p></div>
+    </a>
+    <a class="app soon" href="#">
+      <div class="thumb" style="background:#ffe0ec;">?</div>
+      <div class="info"><h2>Coming soon</h2><p>App #6</p></div>
+    </a>
+  </main>
+
+  <footer>
+    <a href="https://www.linkedin.com/in/jameschanwz/">LinkedIn</a>
+    <a href="https://ideotheticflow.substack.com/">Newsletter</a>
+    <a href="https://www.instagram.com/jameschanwz">Instagram</a>
+  </footer>
+
+</body>
+</html>
