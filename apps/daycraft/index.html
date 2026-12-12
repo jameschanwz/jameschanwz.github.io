@@ -8,29 +8,35 @@ main{text-align:center;padding:clamp(38px,7vh,95px) 10px 42px}small{display:flex
 footer{margin-top:66px;color:#746c5f;font:italic 16px Georgia}footer:before,footer:after{content:'';display:inline-block;vertical-align:middle;width:44px;border-top:1px solid #bf9c64;margin:0 14px}
 dialog,article{background:#fff9ed;border:1px solid #c1a478;border-radius:14px;width:min(92%,490px);padding:32px;margin:auto;color:inherit;box-shadow:0 14px 50px #442a151a}dialog::backdrop{background:#211b16aa}dialog button{float:right;font-size:28px;padding:0}h2{font-weight:400;font-size:32px;margin:0 0 20px}article{margin-top:36px;animation:appear .55s ease-out}article p{margin-top:15px;color:#352e26;font:23px/1.45 Georgia}section{margin:22px 0;border-top:1px solid #decdb3;padding-top:18px}section p{font-size:15px}b{display:block;margin:6px 0;font-size:20px} @keyframes appear{from{opacity:0;transform:translateY(18px)}}
 @media(max-width:650px){header{height:70px}.brand{font-size:23px;gap:4px}nav{gap:15px}nav button{font-size:14px}nav svg{display:none}main{padding-top:9vh}h1{max-width:350px;margin:22px auto 16px;font-size:49px}p{font-size:16px;max-width:310px}.card{width:29%}#spread{gap:3%;margin-top:9vh}footer{font-size:14px}footer:before,footer:after{width:22px}}
+
+#draw{margin:62px auto 0;background:#243d38;color:#fff8ea;padding:15px 32px;border-radius:30px;font-size:18px}
+#draw:hover{background:#345950}
+#spread{width:100%;padding:0;align-items:center}
+#spread .card{display:block;width:min(25%,25vh,240px)}
+.card svg{display:block}
+.reading{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:940px;margin:42px auto 0}
+.reading article{padding:0;width:100%;overflow:hidden;margin:0;overflow-wrap:anywhere}
+.reading svg{width:100%;height:168px;display:block}
+.reading h2{font-size:clamp(23px,2.3vw,32px);margin:22px 10px 0}
+.reading p{font:18px/1.45 Georgia;margin:12px 18px 28px;color:#514738}
+dialog{overflow-wrap:anywhere}
+@media(max-width:700px){
+.reading{grid-template-columns:1fr;max-width:460px;gap:12px;margin-top:26px}
+.reading article{display:grid;grid-template-columns:27% 1fr;text-align:left}
+.reading svg{grid-row:span 2;height:100%;min-height:114px}
+.reading h2{margin:15px 12px 4px}
+.reading p{margin:0 12px 16px;font-size:16px}
+main{padding-top:32px}
+#spread .card{width:29%}
+footer{margin-top:32px}
+}
+@media(prefers-reduced-motion:reduce){article{animation:none}.card{transition:none}}
 </style>
 <header><div class=brand><span id=logo></span>Daycraft</div><nav><button onclick="historyView()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1 6M3 5v6h6m3-5v7l4 2"/></svg>History</button><button onclick="help()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 3m0 2v1"/></svg>How it works</button></nav></header>
 <main><small id=date></small><div id=stage aria-live=polite></div></main>
 <dialog><button aria-label=Close onclick="this.parentNode.close()">×</button><div id=info></div></dialog>
+<script src="cards.js"></script>
 <script>
-const deck=[
-['Cartographer','Take a different route to a familiar place.','Draw a map from memory afterward. Which landmark stuck with you?'],
-['Collector','Pick a color and find it in five unexpected places.','Which one would you have missed yesterday?'],
-['Listener','In your next conversation, ask two follow-up questions before sharing your own story.','What did the second question uncover?'],
-['Apprentice','Ask someone to show you a small trick they use every day. Try it once.','What felt different in your hands?'],
-['Poet','Capture an ordinary moment in three lines. Include one sound and one smell.','Which word brings the moment back?'],
-['Host','Introduce two people with a shared interest, with their permission.','What made you think of this pair?'],
-['Editor','Remove one unnecessary step from a routine you repeat often.','Did you miss it?'],
-['Timekeeper','Spend ten minutes on one activity with your phone out of reach.','When did you first want to check the time?'],
-['Alchemist','Combine two ingredients you like in a way you’ve never tried.','What would you change on a second attempt?'],
-['Witness','Sit somewhere familiar for five minutes. Write down three things that changed while you watched.','What moved the slowest?'],
-['Maker','Build something palm-sized from scraps in ten minutes. Give it a name.','What did the materials suggest?'],
-['Messenger','Send someone a thank-you that names a specific thing they did for you.','Why do you still remember it?'],
-['Beginner','Draw a nearby object with your non-dominant hand. Keep the first attempt.','Which imperfect detail do you like?'],
-['Curator','Choose three objects around you for a tiny exhibition. Give the show a title.','What connects them?'],
-['Scout','Find a public place near home you’ve never stepped into. Spend five minutes there.','What might bring you back?'],
-['Composer','Make a three-song soundtrack for an everyday chore. Play it as you work.','Which song changed your pace?']
-]
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 const star=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r/10})" fill="currentColor" stroke="none" d="M0-10Q1 0 7 0Q1 0 0 10Q-1 0-7 0Q-1 0 0-10"/>`
 const rays=(n,r,l)=>repeat(n,i=>`<path transform="rotate(${360*i/n})" d="M0 ${r}v${l*(i%2?.64:1)}" />`)
@@ -54,28 +60,79 @@ ${repeat(18,j=>`<circle cx="${-10-j*37%89}" cy="${-78-j*17%77}" r=".65" fill="cu
 ${repeat(2,i=>`<g transform="rotate(${180*i})">${star(0,98,9)+star(0,176,8)+star(101,0,9)}</g>`)}
 </g></svg>`
 }
-let records=JSON.parse(localStorage.getItem('daycraft')||'{}'),day
-const today=()=>new Date().toLocaleDateString('sv-SE')
-function render(){
-day=today()
-date.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})
-let entry=records[day]
-if(!entry){
-stage.innerHTML=`<h1>Who will you be <i>today?</i></h1><p>Choose a card to reveal your persona and daily experiment.</p><div id="spread">${repeat(3,k=>`<button aria-label="Draw the ${['moon','eye','sun'][k]} card" class="card" style="--a:${(k-1)*7}deg;--y:${k===1?0:6}%" onclick="draw(${k})">${art(k)}</button>`)}</div><footer>One draw per day</footer>`
-return}
-let [name,task,q]=deck[entry.id]
-stage.innerHTML=`<h1>The <i>${name}</i></h1><article><small>Today’s experiment</small><p>${task}</p></article><section style="max-width:480px;margin:36px auto"><small>Evening reflection</small><p style="margin-top:14px">${q}</p></section><footer>New draw at midnight</footer>`
+const key = 'daycraft.spreads'
+const today = () => new Date().toLocaleDateString('sv-SE')
+const historyData = () => JSON.parse(localStorage.getItem(key) || '{}')
+let day
+
+function describe(card, container, tag) {
+  const title = document.createElement(tag)
+  title.textContent = card.name
+  const line = document.createElement('p')
+  line.textContent = card.line
+  container.append(title, line)
 }
-function draw(k){
-if(day!==today()||records[day])return render()
-let past=Object.keys(records).sort().reverse().slice(0,8).map(d=>records[d].id)
-let pool=deck.map((_,i)=>i).filter(i=>!past.includes(i))
-records[day]={id:pool[Math.floor(Math.random()*pool.length)]}
-localStorage.setItem('daycraft',JSON.stringify(records));render()
+
+function render() {
+  day = today()
+  date.textContent = new Date().toLocaleDateString('en-US', {
+    weekday:'long', month:'long', day:'numeric', year:'numeric'
+  })
+  const cards = historyData()[day]
+  if (!cards) {
+    stage.innerHTML = `<h1>Who will you be <i>today?</i></h1>
+      <p>Three personas, each with a different way of seeing the day.</p>
+      <button id="spread" aria-label="Reveal all three cards" onclick="draw()">
+        ${repeat(3,k => `<span aria-hidden="true" class="card" style="--a:${(k-1)*7}deg;--y:${k===1?0:6}%">${art(k)}</span>`)}
+      </button>
+      <button id="draw" onclick="draw()">Draw three cards</button>`
+    return
+  }
+  stage.innerHTML = '<h1>Today’s <i>cards</i></h1><div class="reading"></div><footer>New draw at midnight</footer>'
+  cards.forEach((card,k) => {
+    const face = document.createElement('article')
+    face.innerHTML = art(k)
+    const icon = face.querySelector('svg')
+    icon.setAttribute('viewBox','0 80 250 240')
+    icon.setAttribute('aria-hidden','true')
+    describe(card, face, 'h2')
+    stage.querySelector('.reading').append(face)
+  })
 }
-function show(title,html){info.innerHTML='<h2>'+title+'</h2>'+html;document.querySelector('dialog').showModal()}
-function help(){show('How it works','<p>Pick any card. Each symbol has the same odds of drawing any available persona. Try its experiment sometime today, then come back to the reflection question tonight.<br><br>A fresh draw unlocks at local midnight. Your history stays in this browser.</p>')}
-function historyView(){show('Draw history',Object.keys(records).sort().reverse().map(d=>{let [name,t,q]=deck[records[d].id];return `<section>${d}<b>The ${name}</b><p>${t}<br><i>${q}</i></p></section>`}).join('')||'<p>Your first draw will appear here.</p>')}
-render();setInterval(()=>{if(day!==today())render()},1000)
-onstorage=()=>{records=JSON.parse(localStorage.getItem('daycraft')||'{}');render()}
+
+function draw() {
+  const records = historyData()
+  if (day !== today() || records[day]) return render()
+  const pool = [...new Map(deck.map(card => [card.name,card])).values()]
+  if (pool.length < 3) return show('Deck incomplete','<p>Add at least three different cards to cards.js.</p>')
+  const previous = records[Object.keys(records).sort().pop()] || []
+  const fresh = pool.filter(card => !previous.some(old => old.name === card.name))
+  const choices = fresh.length >= 3 ? fresh : pool
+  records[day] = Array.from({length:3}, () =>
+    choices.splice(Math.floor(Math.random()*choices.length),1)[0])
+  localStorage.setItem(key, JSON.stringify(records))
+  render()
+}
+
+function show(title,html) {
+  info.innerHTML = '<h2>'+title+'</h2>'+html
+  document.querySelector('dialog').showModal()
+}
+function help() {
+  show('How it works','<p>Tap the spread to reveal three personas together. See which one feels like you today, or borrow a little from each.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
+}
+function historyView() {
+  const records = historyData()
+  show('Draw history','')
+  for (const d of Object.keys(records).sort().reverse()) {
+    const group = document.createElement('section')
+    group.textContent = d
+    records[d].forEach(card => describe(card,group,'b'))
+    info.append(group)
+  }
+  if (!Object.keys(records).length) info.append('Your first draw will appear here.')
+}
+render()
+setInterval(() => { if (day !== today()) render() },1000)
+onstorage = render
 </script></html>
