@@ -4,16 +4,16 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#fffaf0,#f4ecdc);min-height:100vh;color:#28251f;font-family:Georgia,serif}body:after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.9' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
 header,nav,button,.brand{display:flex;align-items:center}header{justify-content:space-between;margin:0 5%;height:86px;border-bottom:1px solid #44351530}.brand{font-size:29px;letter-spacing:-1px;gap:9px}nav{gap:26px}button{padding:6px 0;gap:8px;background:none;border:0;color:inherit;font:15px Georgia;cursor:pointer}nav button:hover{text-decoration:underline}nav svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.6}
 main{text-align:center;padding:clamp(38px,7vh,95px) 10px 42px}small{display:flex;align-items:center;justify-content:center;gap:14px;font:600 11px Arial;letter-spacing:2.4px;color:#90642c;text-transform:uppercase}small:before,small:after{content:'✦';letter-spacing:0;font-size:14px}h1{font-size:clamp(42px,5.4vw,86px);font-weight:400;letter-spacing:-.05em;margin:17px 0 12px;line-height:1.05}i{color:#93502e}p{font:17px/1.55 Arial;color:#655e55;margin:0 auto}
-#spread{display:flex;justify-content:center;gap:3.1%;margin:clamp(42px,7vh,88px) auto 0;max-width:1100px}.card{padding:0;width:min(25%,29vh,275px);transition:.35s;transform:rotate(var(--a)) translateY(var(--y));border-radius:6%;box-shadow:0 15px 21px -8px #42250966,0 3px 4px #4b351944}.card svg{width:100%;border-radius:6% / 4%}.card:hover,.card:focus-visible{transform:translateY(-13px);box-shadow:0 23px 32px -10px #42250966}
+
 footer{margin-top:66px;color:#746c5f;font:italic 16px Georgia}footer:before,footer:after{content:'';display:inline-block;vertical-align:middle;width:44px;border-top:1px solid #bf9c64;margin:0 14px}
 dialog,article{background:#fff9ed;border:1px solid #c1a478;border-radius:14px;width:min(92%,490px);padding:32px;margin:auto;color:inherit;box-shadow:0 14px 50px #442a151a}dialog::backdrop{background:#211b16aa}dialog button{float:right;font-size:28px;padding:0}h2{font-weight:400;font-size:32px;margin:0 0 20px}article{margin-top:36px;animation:appear .55s ease-out}article p{margin-top:15px;color:#352e26;font:23px/1.45 Georgia}section{margin:22px 0;border-top:1px solid #decdb3;padding-top:18px}section p{font-size:15px}b{display:block;margin:6px 0;font-size:20px} @keyframes appear{from{opacity:0;transform:translateY(18px)}}
-@media(max-width:650px){header{height:70px}.brand{font-size:23px;gap:4px}nav{gap:15px}nav button{font-size:14px}nav svg{display:none}main{padding-top:9vh}h1{max-width:350px;margin:22px auto 16px;font-size:49px}p{font-size:16px;max-width:310px}.card{width:29%}#spread{gap:3%;margin-top:9vh}footer{font-size:14px}footer:before,footer:after{width:22px}}
+@media(max-width:650px){header{height:70px}.brand{font-size:23px;gap:4px}nav{gap:15px}nav button{font-size:14px}nav svg{display:none}main{padding-top:9vh}h1{max-width:350px;margin:22px auto 16px;font-size:49px}p{font-size:16px;max-width:310px}footer{font-size:14px}footer:before,footer:after{width:22px}}
 
-#draw{margin:62px auto 0;background:#243d38;color:#fff8ea;padding:15px 32px;border-radius:30px;font-size:18px}
-#draw:hover{background:#345950}
-#spread{width:100%;padding:0;align-items:center}
-#spread .card{display:block;width:min(25%,25vh,240px)}
-.card svg{display:block}
+
+
+
+
+
 .reading{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:940px;margin:42px auto 0}
 .reading article{padding:0;width:100%;overflow:hidden;margin:0;overflow-wrap:anywhere}
 .reading svg{width:100%;height:168px;display:block}
@@ -27,10 +27,38 @@ dialog{overflow-wrap:anywhere}
 .reading h2{margin:15px 12px 4px}
 .reading p{margin:0 12px 16px;font-size:16px}
 main{padding-top:32px}
-#spread .card{width:29%}
+
 footer{margin-top:32px}
 }
-@media(prefers-reduced-motion:reduce){article{animation:none}.card{transition:none}}
+@media(prefers-reduced-motion:reduce){article{animation:none}}
+
+.role{display:block;font:700 11px Arial;letter-spacing:2px;color:#92582e;text-transform:uppercase;margin:20px 0 0}
+.reading h2{margin-top:7px}
+
+
+dialog .role{margin-top:16px}
+@media(max-width:700px){
+.reading svg{grid-row:span 3}
+.reading .role{margin:14px 12px 0}
+
+}
+
+.reading button{position:relative;display:block;overflow:hidden;padding:0;border-radius:14px;background:#fff9ed;box-shadow:0 12px 24px #442a1522;transition:transform .2s}
+.reading button:hover{transform:translateY(-4px)}
+.reading button svg{height:auto}
+.reading button .role{margin:18px 0}
+.reading article{animation:none}
+.reading .revealed{animation:appear .45s ease-out}
+@media(min-width:701px){
+.reading{max-width:810px}
+.reading article svg{height:clamp(220px,26vw,300px)}
+}
+@media(max-width:700px){
+.reading button{display:flex;gap:20px}
+.reading button svg{width:27%;height:122px}
+.reading button .role{margin:0}
+}
+@media(prefers-reduced-motion:reduce){.reading .revealed{animation:none}}
 </style>
 <header><div class=brand><span id=logo></span>Daycraft</div><nav><button onclick="historyView()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1 6M3 5v6h6m3-5v7l4 2"/></svg>History</button><button onclick="help()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 3m0 2v1"/></svg>How it works</button></nav></header>
 <main><small id=date></small><div id=stage aria-live=polite></div></main>
@@ -60,12 +88,19 @@ ${repeat(18,j=>`<circle cx="${-10-j*37%89}" cy="${-78-j*17%77}" r=".65" fill="cu
 ${repeat(2,i=>`<g transform="rotate(${180*i})">${star(0,98,9)+star(0,176,8)+star(101,0,9)}</g>`)}
 </g></svg>`
 }
-const key = 'daycraft.spreads'
+const key = 'daycraft.threeDecks'
 const today = () => new Date().toLocaleDateString('sv-SE')
 const historyData = () => JSON.parse(localStorage.getItem(key) || '{}')
+const roles = ["Persona", "Relic", "Quest"]
 let day
 
 function describe(card, container, tag) {
+  if (card.role) {
+    const label = document.createElement('span')
+    label.className = 'role'
+    label.textContent = card.role
+    container.append(label)
+  }
   const title = document.createElement(tag)
   title.textContent = card.name
   const line = document.createElement('p')
@@ -73,45 +108,57 @@ function describe(card, container, tag) {
   container.append(title, line)
 }
 
-function render() {
+function render(revealed) {
   day = today()
   date.textContent = new Date().toLocaleDateString('en-US', {
     weekday:'long', month:'long', day:'numeric', year:'numeric'
   })
-  const cards = historyData()[day]
-  if (!cards) {
-    stage.innerHTML = `<h1>Who will you be <i>today?</i></h1>
-      <p>Three personas, each with a different way of seeing the day.</p>
-      <button id="spread" aria-label="Reveal all three cards" onclick="draw()">
-        ${repeat(3,k => `<span aria-hidden="true" class="card" style="--a:${(k-1)*7}deg;--y:${k===1?0:6}%">${art(k)}</span>`)}
-      </button>
-      <button id="draw" onclick="draw()">Draw three cards</button>`
-    return
-  }
-  stage.innerHTML = '<h1>Today’s <i>cards</i></h1><div class="reading"></div><footer>New draw at midnight</footer>'
-  cards.forEach((card,k) => {
-    const face = document.createElement('article')
+  const cards = historyData()[day] || []
+  const complete = cards.length === roles.length
+  stage.innerHTML = `<h1>Today’s <i>cards</i></h1>
+    <p>${complete ? 'New cards at midnight' : 'Tap a deck to draw one card at a time.'}</p>
+    <div class="reading"></div>`
+  const reading = stage.querySelector('.reading')
+  roles.forEach((role,k) => {
+    const card = cards.find(item => item.role === role)
+    const face = document.createElement(card ? 'article' : 'button')
     face.innerHTML = art(k)
     const icon = face.querySelector('svg')
-    icon.setAttribute('viewBox','0 80 250 240')
     icon.setAttribute('aria-hidden','true')
-    describe(card, face, 'h2')
-    stage.querySelector('.reading').append(face)
+    if (card) {
+      icon.setAttribute('viewBox','0 80 250 240')
+      describe(card, face, 'h2')
+      if (role === revealed) {
+        face.className = 'revealed'
+        face.tabIndex = -1
+      }
+    } else {
+      const label = document.createElement('span')
+      label.className = 'role'
+      label.textContent = 'Draw ' + role
+      face.append(label)
+      face.onclick = () => draw(role)
+    }
+    reading.append(face)
   })
+  reading.querySelector('.revealed')?.focus({preventScroll:true})
 }
 
-function draw() {
+function draw(role) {
   const records = historyData()
-  if (day !== today() || records[day]) return render()
-  const pool = [...new Map(deck.map(card => [card.name,card])).values()]
-  if (pool.length < 3) return show('Deck incomplete','<p>Add at least three different cards to cards.js.</p>')
-  const previous = records[Object.keys(records).sort().pop()] || []
-  const fresh = pool.filter(card => !previous.some(old => old.name === card.name))
-  const choices = fresh.length >= 3 ? fresh : pool
-  records[day] = Array.from({length:3}, () =>
-    choices.splice(Math.floor(Math.random()*choices.length),1)[0])
+  const spread = records[day] || []
+  if (day !== today() || spread.some(card => card.role === role)) return render()
+  const pool = decks[role]
+  if (!pool?.length) return show('Deck incomplete', '<p>Add a card to this deck in cards.js.</p>')
+  const previous = Object.keys(records).filter(d => d < day).sort().pop()
+  const last = records[previous]?.find(card => card.role === role)
+  const fresh = pool.filter(card => card.name !== last?.name)
+  const choices = fresh.length ? fresh : pool
+  const card = choices[Math.floor(Math.random() * choices.length)]
+  spread.push({ ...card, role })
+  records[day] = spread
   localStorage.setItem(key, JSON.stringify(records))
-  render()
+  render(role)
 }
 
 function show(title,html) {
@@ -119,18 +166,25 @@ function show(title,html) {
   document.querySelector('dialog').showModal()
 }
 function help() {
-  show('How it works','<p>Tap the spread to reveal three personas together. See which one feels like you today, or borrow a little from each.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
+  show('How it works','<p>Tap any deck to draw its card. Come back for the others whenever you like today.<b>Persona</b>A tarot archetype from the Major Arcana highlights a quality to bring out today.<b>Relic</b>A tool or tactic to try when the moment fits.<b>Quest</b>A concrete goal to reach before bedtime.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
 }
 function historyView() {
+  const legacy = JSON.parse(localStorage.getItem('daycraft.spreads') || '{}')
   const records = historyData()
   show('Draw history','')
-  for (const d of Object.keys(records).sort().reverse()) {
+  for (const d of [...new Set([...Object.keys(records), ...Object.keys(legacy)])].sort().reverse()) {
     const group = document.createElement('section')
     group.textContent = d
-    records[d].forEach(card => describe(card,group,'b'))
+    records[d]?.forEach(card => describe(card,group,'b'))
+    if (legacy[d]) {
+      const heading = document.createElement('b')
+      heading.textContent = 'Earlier persona draw'
+      group.append(heading)
+      legacy[d].forEach(card => describe(card,group,'b'))
+    }
     info.append(group)
   }
-  if (!Object.keys(records).length) info.append('Your first draw will appear here.')
+  if (!info.querySelector("section")) info.append('Your first draw will appear here.')
 }
 render()
 setInterval(() => { if (day !== today()) render() },1000)
