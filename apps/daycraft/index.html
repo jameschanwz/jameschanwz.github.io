@@ -31,6 +31,17 @@ main{padding-top:32px}
 footer{margin-top:32px}
 }
 @media(prefers-reduced-motion:reduce){article{animation:none}.card{transition:none}}
+
+.role{display:block;font:700 11px Arial;letter-spacing:2px;color:#92582e;text-transform:uppercase;margin:20px 0 0}
+.reading h2{margin-top:7px}
+#spread .role{color:#634b34;margin:15px 0;font-size:clamp(10px,1vw,13px)}
+#spread .card{background:#fff9ed;overflow:hidden}
+dialog .role{margin-top:16px}
+@media(max-width:700px){
+.reading svg{grid-row:span 3}
+.reading .role{margin:14px 12px 0}
+#spread .role{letter-spacing:1px;margin:10px 0}
+}
 </style>
 <header><div class=brand><span id=logo></span>Daycraft</div><nav><button onclick="historyView()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1 6M3 5v6h6m3-5v7l4 2"/></svg>History</button><button onclick="help()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 3m0 2v1"/></svg>How it works</button></nav></header>
 <main><small id=date></small><div id=stage aria-live=polite></div></main>
@@ -60,12 +71,19 @@ ${repeat(18,j=>`<circle cx="${-10-j*37%89}" cy="${-78-j*17%77}" r=".65" fill="cu
 ${repeat(2,i=>`<g transform="rotate(${180*i})">${star(0,98,9)+star(0,176,8)+star(101,0,9)}</g>`)}
 </g></svg>`
 }
-const key = 'daycraft.spreads'
+const key = 'daycraft.threeDecks'
 const today = () => new Date().toLocaleDateString('sv-SE')
 const historyData = () => JSON.parse(localStorage.getItem(key) || '{}')
+const roles = ["Persona", "Relic", "Quest"]
 let day
 
 function describe(card, container, tag) {
+  if (card.role) {
+    const label = document.createElement('span')
+    label.className = 'role'
+    label.textContent = card.role
+    container.append(label)
+  }
   const title = document.createElement(tag)
   title.textContent = card.name
   const line = document.createElement('p')
@@ -80,10 +98,10 @@ function render() {
   })
   const cards = historyData()[day]
   if (!cards) {
-    stage.innerHTML = `<h1>Who will you be <i>today?</i></h1>
-      <p>Three personas, each with a different way of seeing the day.</p>
+    stage.innerHTML = `<h1>What’s in the cards <i>today?</i></h1>
+      <p>A trait to lean into, a tactic to try and a goal to reach.</p>
       <button id="spread" aria-label="Reveal all three cards" onclick="draw()">
-        ${repeat(3,k => `<span aria-hidden="true" class="card" style="--a:${(k-1)*7}deg;--y:${k===1?0:6}%">${art(k)}</span>`)}
+        ${repeat(3,k => `<span aria-hidden="true" class="card" style="--a:${(k-1)*7}deg;--y:${k===1?0:6}%">${art(k)}<span class="role">${roles[k]}</span></span>`)}
       </button>
       <button id="draw" onclick="draw()">Draw three cards</button>`
     return
@@ -103,13 +121,18 @@ function render() {
 function draw() {
   const records = historyData()
   if (day !== today() || records[day]) return render()
-  const pool = [...new Map(deck.map(card => [card.name,card])).values()]
-  if (pool.length < 3) return show('Deck incomplete','<p>Add at least three different cards to cards.js.</p>')
   const previous = records[Object.keys(records).sort().pop()] || []
-  const fresh = pool.filter(card => !previous.some(old => old.name === card.name))
-  const choices = fresh.length >= 3 ? fresh : pool
-  records[day] = Array.from({length:3}, () =>
-    choices.splice(Math.floor(Math.random()*choices.length),1)[0])
+  const spread = []
+  for (const role of roles) {
+    const pool = decks[role]
+    if (!pool?.length) return show('Deck incomplete', '<p>Add a card to each deck in cards.js.</p>')
+    const last = previous.find(card => card.role === role)
+    const fresh = pool.filter(card => card.name !== last?.name)
+    const choices = fresh.length ? fresh : pool
+    const card = choices[Math.floor(Math.random() * choices.length)]
+    spread.push({ ...card, role })
+  }
+  records[day] = spread
   localStorage.setItem(key, JSON.stringify(records))
   render()
 }
@@ -119,18 +142,25 @@ function show(title,html) {
   document.querySelector('dialog').showModal()
 }
 function help() {
-  show('How it works','<p>Tap the spread to reveal three personas together. See which one feels like you today, or borrow a little from each.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
+  show('How it works','<p>Draw once to reveal one card from each deck.<b>Persona</b>A tarot archetype from the Major Arcana highlights a quality to bring out today.<b>Relic</b>A tool or tactic to try when the moment fits.<b>Quest</b>A concrete goal to reach before bedtime.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
 }
 function historyView() {
+  const legacy = JSON.parse(localStorage.getItem('daycraft.spreads') || '{}')
   const records = historyData()
   show('Draw history','')
-  for (const d of Object.keys(records).sort().reverse()) {
+  for (const d of [...new Set([...Object.keys(records), ...Object.keys(legacy)])].sort().reverse()) {
     const group = document.createElement('section')
     group.textContent = d
-    records[d].forEach(card => describe(card,group,'b'))
+    records[d]?.forEach(card => describe(card,group,'b'))
+    if (legacy[d]) {
+      const heading = document.createElement('b')
+      heading.textContent = 'Earlier persona draw'
+      group.append(heading)
+      legacy[d].forEach(card => describe(card,group,'b'))
+    }
     info.append(group)
   }
-  if (!Object.keys(records).length) info.append('Your first draw will appear here.')
+  if (!info.querySelector("section")) info.append('Your first draw will appear here.')
 }
 render()
 setInterval(() => { if (day !== today()) render() },1000)
