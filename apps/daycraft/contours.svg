@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none" stroke="#91bfce" stroke-opacity=".115">
+<defs>
+<path id="coast" d="M-210 20C400 5 230 200 127 239S20 390 105 456S426 565 262 688S240 860 378 943L-450 1500Z"/>
+<g id="lines">
+<use href="#coast"/><use href="#coast" x="-13" y="8"/><use href="#coast" x="-26" y="16"/><use href="#coast" x="-39" y="24"/>
+</g>
+<g id="map">
+<use href="#lines"/><use href="#lines" x="-52" y="32"/><use href="#lines" x="-104" y="64"/><use href="#lines" x="-156" y="96"/><use href="#lines" x="-208" y="128"/><use href="#lines" x="-260" y="160"/>
+</g>
+</defs>
+<use href="#map"/><use href="#map" transform="translate(1440 900) rotate(180)"/>
+</svg>
