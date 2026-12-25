@@ -1,93 +1,34 @@
 <!doctype html>
-<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Daycraft — Daily draw</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#fffaf0,#f4ecdc);min-height:100vh;color:#28251f;font-family:Georgia,serif}body:after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.9' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
-header,nav,button,.brand{display:flex;align-items:center}header{justify-content:space-between;margin:0 5%;height:86px;border-bottom:1px solid #44351530}.brand{font-size:29px;letter-spacing:-1px;gap:9px}nav{gap:26px}button{padding:6px 0;gap:8px;background:none;border:0;color:inherit;font:15px Georgia;cursor:pointer}nav button:hover{text-decoration:underline}nav svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.6}
-main{text-align:center;padding:clamp(38px,7vh,95px) 10px 42px}small{display:flex;align-items:center;justify-content:center;gap:14px;font:600 11px Arial;letter-spacing:2.4px;color:#90642c;text-transform:uppercase}small:before,small:after{content:'✦';letter-spacing:0;font-size:14px}h1{font-size:clamp(42px,5.4vw,86px);font-weight:400;letter-spacing:-.05em;margin:17px 0 12px;line-height:1.05}i{color:#93502e}p{font:17px/1.55 Arial;color:#655e55;margin:0 auto}
-
-footer{margin-top:66px;color:#746c5f;font:italic 16px Georgia}footer:before,footer:after{content:'';display:inline-block;vertical-align:middle;width:44px;border-top:1px solid #bf9c64;margin:0 14px}
-dialog,article{background:#fff9ed;border:1px solid #c1a478;border-radius:14px;width:min(92%,490px);padding:32px;margin:auto;color:inherit;box-shadow:0 14px 50px #442a151a}dialog::backdrop{background:#211b16aa}dialog button{float:right;font-size:28px;padding:0}h2{font-weight:400;font-size:32px;margin:0 0 20px}article{margin-top:36px;animation:appear .55s ease-out}article p{margin-top:15px;color:#352e26;font:23px/1.45 Georgia}section{margin:22px 0;border-top:1px solid #decdb3;padding-top:18px}section p{font-size:15px}b{display:block;margin:6px 0;font-size:20px} @keyframes appear{from{opacity:0;transform:translateY(18px)}}
-@media(max-width:650px){header{height:70px}.brand{font-size:23px;gap:4px}nav{gap:15px}nav button{font-size:14px}nav svg{display:none}main{padding-top:9vh}h1{max-width:350px;margin:22px auto 16px;font-size:49px}p{font-size:16px;max-width:310px}footer{font-size:14px}footer:before,footer:after{width:22px}}
-
-
-
-
-
-
-.reading{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:940px;margin:42px auto 0}
-.reading article{padding:0;width:100%;overflow:hidden;margin:0;overflow-wrap:anywhere}
-.reading svg{width:100%;height:168px;display:block}
-.reading h2{font-size:clamp(23px,2.3vw,32px);margin:22px 10px 0}
-.reading p{font:18px/1.45 Georgia;margin:12px 18px 28px;color:#514738}
-dialog{overflow-wrap:anywhere}
-@media(max-width:700px){
-.reading{grid-template-columns:1fr;max-width:460px;gap:12px;margin-top:26px}
-.reading article{display:grid;grid-template-columns:27% 1fr;text-align:left}
-.reading svg{grid-row:span 2;height:100%;min-height:114px}
-.reading h2{margin:15px 12px 4px}
-.reading p{margin:0 12px 16px;font-size:16px}
-main{padding-top:32px}
-
-footer{margin-top:32px}
-}
-@media(prefers-reduced-motion:reduce){article{animation:none}}
-
-.role{display:block;font:700 11px Arial;letter-spacing:2px;color:#92582e;text-transform:uppercase;margin:20px 0 0}
-.reading h2{margin-top:7px}
-
-
-dialog .role{margin-top:16px}
-@media(max-width:700px){
-.reading svg{grid-row:span 3}
-.reading .role{margin:14px 12px 0}
-
-}
-
-.reading button{position:relative;display:block;overflow:hidden;padding:0;border-radius:14px;background:#fff9ed;box-shadow:0 12px 24px #442a1522;transition:transform .2s}
-.reading button:hover{transform:translateY(-4px)}
-.reading button svg{height:auto}
-.reading button .role{margin:18px 0}
-.reading article{animation:none}
-.reading .revealed{animation:appear .45s ease-out}
-@media(min-width:701px){
-.reading{max-width:810px}
-.reading article svg{height:clamp(220px,26vw,300px)}
-}
-@media(max-width:700px){
-.reading button{display:flex;gap:20px}
-.reading button svg{width:27%;height:122px}
-.reading button .role{margin:0}
-}
-@media(prefers-reduced-motion:reduce){.reading .revealed{animation:none}}
-</style>
-<header><div class=brand><span id=logo></span>Daycraft</div><nav><button onclick="historyView()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1 6M3 5v6h6m3-5v7l4 2"/></svg>History</button><button onclick="help()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 3m0 2v1"/></svg>How it works</button></nav></header>
-<main><small id=date></small><div id=stage aria-live=polite></div></main>
-<dialog><button aria-label=Close onclick="this.parentNode.close()">×</button><div id=info></div></dialog>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09151f">
+<title>The Proteus Files — Daily Briefing</title>
+<link rel="stylesheet" href="files.css">
+<body>
+<header>
+  <div class="unit">
+    <svg viewBox="0 0 60 50" aria-hidden="true">
+      <path d="M5 26Q30 3 55 26Q30 49 5 26ZM30 1V12M18 5L22 13M42 5L38 13M9 12L15 17M51 12L45 17M17 41Q30 49 43 41"/>
+      <circle cx="30" cy="26" r="10"/><circle cx="30" cy="26" r="4" fill="currentColor"/>
+    </svg>
+    <span>Proteus <span>Division</span></span>
+  </div>
+  <nav>
+    <button onclick="historyView()"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></svg>Archive</button>
+    <button onclick="help()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Field guide</button>
+  </nav>
+</header>
+<main>
+  <div class="meta">Daily briefing <span>◆</span> <time id="date"></time></div>
+  <h1>The Proteus Files</h1>
+  <p id="instruction"></p>
+  <div id="stage" aria-live="polite"></div>
+  <footer><span id="count"></span><div id="progress" aria-hidden="true"></div><span>Resets at midnight</span></footer>
+</main>
+<dialog aria-labelledby="heading"><button aria-label="Close" onclick="this.parentNode.close()">×</button><div id="info"></div></dialog>
 <script src="cards.js"></script>
 <script>
-const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-const star=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r/10})" fill="currentColor" stroke="none" d="M0-10Q1 0 7 0Q1 0 0 10Q-1 0-7 0Q-1 0 0-10"/>`
-const rays=(n,r,l)=>repeat(n,i=>`<path transform="rotate(${360*i/n})" d="M0 ${r}v${l*(i%2?.64:1)}" />`)
-const circle=r=>`<circle r="${r}"/>`
-logo.innerHTML=`<svg width="34" height="34" viewBox="-20 -20 40 40" style="display:block;color:#995726" fill="none" stroke="currentColor">${rays(24,10,9)+circle(8)+star(0,0,7)}</svg>`
-function art(k){
-let symbol=[
-'<path fill="currentColor" d="M15-43A46 46 0 1 0 42 19A39 39 0 0 1 15-43"/>'+star(21,-14,16)+star(39,-31,6),
-'<path stroke-width="2" d="M-54 0Q0-55 54 0Q0 55-54 0Z"/>'+circle(26)+circle(15)+rays(40,16,8)+star(0,0,12),
-circle(29)+circle(32)+repeat(16,i=>`<path transform="rotate(${i*22.5})" fill="currentColor" d="M-3 35Q4 43 0 57Q8 44 3 35Z"/>`)+star(0,0,21)][k]
-return `<svg viewBox="0 0 250 400" style="background:${['#242f49','#174441','#742f39'][k]};color:#f2ce88" stroke="currentColor" stroke-width="1" fill="none">
-<rect x="8" y="8" width="234" height="384" rx="11"/><rect x="13" y="13" width="224" height="374" rx="8" stroke-width=".6"/>
-<g transform="translate(125 200)">
-${repeat(4,i=>`<g transform="scale(${i%2?-1:1} ${i>1?-1:1})">
-<path d="M-112-125Q-106-181-48-187M-109-93Q-96-163-22-182M-99-20Q-100-137 0-166"/>
-${star(-94,-168,11)+star(-74,-108,6)+star(-38,-130,4)+star(-87,-66,4)}
-${repeat(7,j=>`<path transform="translate(${-106+j*7} ${-130-j*11+j*j*.72}) rotate(${j*8})" fill="currentColor" d="M0 0Q10-1 12-12Q2-9 0 0" />`)}
-${repeat(18,j=>`<circle cx="${-10-j*37%89}" cy="${-78-j*17%77}" r=".65" fill="currentColor"/>`)}
-</g>`)}
-<ellipse rx="99" ry="162"/>${star(0,-133,22)+star(0,133,22)+circle(90)+circle(86)+rays(96,64,19)+symbol}
-${repeat(2,i=>`<g transform="rotate(${180*i})">${star(0,98,9)+star(0,176,8)+star(101,0,9)}</g>`)}
-</g></svg>`
-}
 const key = 'daycraft.threeDecks'
 const today = () => new Date().toLocaleDateString('sv-SE')
 const historyData = () => JSON.parse(localStorage.getItem(key) || '{}')
@@ -110,38 +51,39 @@ function describe(card, container, tag) {
 
 function render(revealed) {
   day = today()
-  date.textContent = new Date().toLocaleDateString('en-US', {
-    weekday:'long', month:'long', day:'numeric', year:'numeric'
+  date.textContent = new Date().toLocaleDateString('en-GB', {
+    month:'short', day:'numeric', year:'numeric'
   })
   const cards = historyData()[day] || []
   const complete = cards.length === roles.length
-  stage.innerHTML = `<h1>Today’s <i>cards</i></h1>
-    <p>${complete ? 'New cards at midnight' : 'Tap a deck to draw one card at a time.'}</p>
-    <div class="reading"></div>`
-  const reading = stage.querySelector('.reading')
+  instruction.textContent = complete ? 'All files open. Your next briefing arrives at midnight.' :
+    'Open each file to reveal your persona, relic and quest for the day.'
+  count.textContent = cards.length + ' / 3 files open'
+  progress.innerHTML = roles.map((_,i) => i < cards.length ? '<i class="filled"></i>' : '<i></i>').join('')
+  stage.replaceChildren()
   roles.forEach((role,k) => {
     const card = cards.find(item => item.role === role)
     const face = document.createElement(card ? 'article' : 'button')
-    face.innerHTML = art(k)
-    const icon = face.querySelector('svg')
-    icon.setAttribute('aria-hidden','true')
+    face.style.setProperty('--position', (50*k)+'%')
+    face.innerHTML = `<span class="serial">File 0${k+1}</span>
+      <span class="plate" aria-hidden="true"><span class="image"></span></span>`
     if (card) {
-      icon.setAttribute('viewBox','0 80 250 240')
       describe(card, face, 'h2')
       if (role === revealed) {
         face.className = 'revealed'
         face.tabIndex = -1
       }
     } else {
-      const label = document.createElement('span')
-      label.className = 'role'
-      label.textContent = 'Draw ' + role
-      face.append(label)
+      face.setAttribute('aria-label','Open '+role+' file')
+      face.insertAdjacentHTML('beforeend', `
+        <span class="title">${role}</span>
+        <span class="desc">${['A trait to embody','A tactic to try','A goal to achieve'][k]}</span>
+        <span class="action">Open file <span aria-hidden="true">→</span></span>`)
       face.onclick = () => draw(role)
     }
-    reading.append(face)
+    stage.append(face)
   })
-  reading.querySelector('.revealed')?.focus({preventScroll:true})
+  stage.querySelector('.revealed')?.focus({preventScroll:true})
 }
 
 function draw(role) {
@@ -162,16 +104,16 @@ function draw(role) {
 }
 
 function show(title,html) {
-  info.innerHTML = '<h2>'+title+'</h2>'+html
+  info.innerHTML = '<h2 id=heading>'+title+'</h2>'+html
   document.querySelector('dialog').showModal()
 }
 function help() {
-  show('How it works','<p>Tap any deck to draw its card. Come back for the others whenever you like today.<b>Persona</b>A tarot archetype from the Major Arcana highlights a quality to bring out today.<b>Relic</b>A tool or tactic to try when the moment fits.<b>Quest</b>A concrete goal to reach before bedtime.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
+  show('Field guide','<p>In Greek myth, Proteus could change his shape at will. Each morning you get three files to explore a different way of moving through the day. Open them in any order, one at a time.<b>Persona</b>A tarot archetype from the Major Arcana highlights a quality to bring out today.<b>Relic</b>A tool or tactic to try when the moment fits.<b>Quest</b>A concrete goal to reach before bedtime.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
 }
 function historyView() {
   const legacy = JSON.parse(localStorage.getItem('daycraft.spreads') || '{}')
   const records = historyData()
-  show('Draw history','')
+  show('Archive','')
   for (const d of [...new Set([...Object.keys(records), ...Object.keys(legacy)])].sort().reverse()) {
     const group = document.createElement('section')
     group.textContent = d
