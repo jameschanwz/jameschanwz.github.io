@@ -35,5 +35,14 @@ const PLACES = [
     "rating": 3,
     "review": "Next to the Blk 291 coffeeshop.",
     "visited": ""
+  },
+  {
+    "name": "Yishun 618 Carrot Cake",
+    "type": "coffee",
+    "lat": 1.41887,
+    "lng": 103.83556,
+    "rating": null,
+    "review": "Fried carrot cake at the coffeeshop at 618 Yishun Ring Road.",
+    "visited": ""
   }
 ];
