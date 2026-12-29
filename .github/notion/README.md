@@ -3,7 +3,7 @@
 1. Use the existing Yishun database. Connect an internal integration with Read content and Insert content access to this database.
 2. Add NOTION_TOKEN (integration token) and NOTION_DATABASE_ID (database link or ID) to the GitHub repository under Settings → Secrets and variables → Actions. Keep credentials out of source control and chat.
 3. Once merged, run **Sync Yishun map from Notion** on main with **setup** checked. It checks the existing schema and imports the two coffee shops and two playgrounds with Publish checked. If interrupted, retry before editing. Setup recognises records by name and coordinates. Running setup after editing could restore removed records.
-4. Verify the four rows. Run again with setup unchecked to synchronise published locations to the site. The same sync runs every six hours.
+4. Verify the four rows. Run again with setup unchecked to synchronise published locations to the site. For future updates, manually run **Sync Yishun map from Notion** on main with setup unchecked. There is no scheduled sync.
 
 Use Name (title), Type (select), Latitude, Longitude and Rating (numbers), Review and Visited (text), and Publish (checkbox). Fill in Name, Type (coffee or playground), Latitude and Longitude. Rating accepts 1 to 5 or blank. Review and Visited are optional text. Check Publish only when ready to make a row public on the website and in Git history. Unchecking removes it from the next successful export. Earlier commits remain accessible.
 
