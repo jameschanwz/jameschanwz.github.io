@@ -28,33 +28,36 @@ async function api(path,body) {
   assert.equal(kind,'data_sources')
   const start = Number(body.start_cursor || 0)
   const rows = dbs[id].rows
-  return {results:rows.slice(start,start+7),next_cursor:start+7<rows.length ? String(start+7) : null}
+  return {results:rows.slice(start,start+2),next_cursor:start+2<rows.length ? String(start+2) : null}
 }
 
 try {
-  cpSync('apps',join(dir,'apps'),{recursive:true})
+  cpSync('apps/yishun-map',join(dir,'apps/yishun-map'),{recursive:true})
   process.chdir(dir)
-  const files = ['daycraft/cards','sg-food/places','yishun-map/places']
-  const read = () => files.map(file => readFileSync('apps/'+file+'.js','utf8'))
+  const read = () => readFileSync('apps/yishun-map/places.js','utf8')
   const old = read()
   await sync('test',true,api)
   await sync('test',true,api)
-  assert.deepEqual(dbs.map(db=>db.rows.length),[46,10,4])
-  assert.deepEqual(read(),old)
-  const [cards,food,map] = dbs.map(db => db.rows)
-  cards[0].properties.Description.rich_text[0].plain_text = 'Changed description'
-  food[0].properties.Publish.checkbox = false
+  assert.deepEqual(dbs.map(db=>db.title),['Yishun Coffee & Playgrounds'])
+  const map = dbs[0].rows
+  assert.equal(map.length,4)
+  assert.deepEqual(map.map(p=>p.properties.Type.select.name),['coffee','coffee','playground','playground'])
+  assert.equal(read(),old)
   map[0].properties.Rating.number = 9
   await assert.rejects(sync('test',false,api), /Ratings/)
-  assert.deepEqual(read(),old)
+  assert.equal(read(),old)
   map[0].properties.Rating.number = 5
+  map[1].properties.Publish.checkbox = false
   await sync('test',false,api)
   const updated = read()
-  assert.match(updated[0],/Changed description/)
-  assert.doesNotMatch(updated[1],/Anto Pizza/)
-  assert.match(updated[2],/"rating": 5/)
+  assert.doesNotMatch(updated,/Blk 461/)
+  assert.match(updated,/"rating": 5/)
+  assert.match(updated,/Everspring Park/)
   await sync('test',false,api)
-  assert.deepEqual(read(),updated)
+  assert.equal(read(),updated)
+  map.forEach(row=>row.properties.Publish.checkbox=false)
+  await assert.rejects(sync('test',false,api), /Refusing to empty/)
+  assert.equal(read(),updated)
   console.log('Passed')
 } finally {
   process.chdir(root)

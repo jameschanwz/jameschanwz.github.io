@@ -1,12 +1,12 @@
-# Web app databases
+# Yishun Coffee & Playgrounds
 
-1. Create a dedicated empty Notion page. Connect an internal Notion integration with Read content and Insert content permissions to that page only.
-2. In GitHub repository Settings → Secrets and variables → Actions, add two repository secrets. Use NOTION_TOKEN for the integration token and NOTION_PARENT_PAGE for the dedicated page URL or ID. Keep credentials out of source control and chat.
-3. After the workflow is merged to main, run **Sync web apps from Notion** with **setup** checked once. This creates three child databases and imports the current public data with Publish checked. If interrupted, retry before editing anything. Setup recognises cards by deck and name, and locations by name and coordinates. Running setup later could restore removed records.
-4. Confirm the initial counts of 46 cards, 10 food places and 4 Yishun locations. Run again with setup unchecked to test normal sync. It also runs every six hours. The standard GitHub Pages branch build is requested explicitly after bot pushes.
+1. Create a dedicated parent page in Notion. Connect an internal integration with Read content and Insert content access to this page.
+2. Add NOTION_TOKEN (integration token) and NOTION_PARENT_PAGE (parent page URL or ID) to the GitHub repository under Settings → Secrets and variables → Actions. Keep credentials out of source control and chat.
+3. Once merged, run **Sync Yishun map from Notion** on main with **setup** checked. It creates the Yishun Coffee & Playgrounds database and imports the two coffee shops and two playgrounds with Publish checked. If interrupted, retry before editing. Setup recognises records by name and coordinates. Running setup after editing could restore removed records.
+4. Verify the four rows. Run again with setup unchecked to synchronise published locations to the site. The same sync runs every six hours.
 
-Keep database titles and property names unchanged. Add new rows with Publish unchecked until ready. Checked rows are public on the website and in Git history. Unchecking removes them from the next successful export, but earlier commits remain accessible. Extra properties and page bodies are ignored. Draw history stays in each browser.
+Keep column names and the database title unchanged. Fill in Name, Type (coffee or playground), Latitude and Longitude. Rating accepts 1 to 5 or blank. Review and Visited are optional text. Check Publish only when ready to make a row public on the website and in Git history. Unchecking removes it from the next successful export. Earlier commits remain accessible.
 
-Each deck needs at least one named card with a description. Names must be unique within each deck. Both maps need at least one location with valid coordinates. Yishun ratings are optional integers from 1 to 5. A validation failure stops the entire update before commit. Check Actions logs and fix the record before retrying.
+The workflow validates all published rows before writing apps/yishun-map/places.js. Empty exports and invalid rows leave the previous map in place. Check Actions logs and fix the record before retrying. Changes made directly to the generated file will be replaced on the next sync.
 
-Run the simulated integration tests from the repository root with `node .github/notion/test.mjs` using Node 22 or newer. The tests use a temporary copy of the app data.
+Run simulated tests from the repository root with `node .github/notion/test.mjs` using Node 22 or newer.
