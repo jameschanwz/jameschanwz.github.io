@@ -1,7 +1,5 @@
 name: Sync Yishun map from Notion
 on:
-  schedule:
-    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       setup:
