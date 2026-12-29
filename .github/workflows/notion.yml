@@ -1,0 +1,49 @@
+name: Sync Yishun map from Notion
+on:
+  workflow_dispatch:
+    inputs:
+      setup:
+        description: Import missing website rows (initial setup only)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: notion-yishun
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Import or download public records
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          SETUP: ${{ inputs.setup }}
+        run: |
+          if [ "$SETUP" = true ]; then
+            node .github/notion/sync.mjs --setup
+          else
+            node .github/notion/sync.mjs
+          fi
+      - name: Update app data and request a Pages build
+        if: ${{ !inputs.setup }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add apps/yishun-map/places.js
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Sync published Yishun locations from Notion'
+            git push origin HEAD:main
+          fi
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq .commit)" != "$(git rev-parse HEAD)" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
