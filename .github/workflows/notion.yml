@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       setup:
-        description: Create Yishun database and import missing website rows (initial setup only)
+        description: Import missing website rows (initial setup only)
         type: boolean
         default: false
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: Import or download public records
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          NOTION_PARENT_PAGE: ${{ secrets.NOTION_PARENT_PAGE }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
           SETUP: ${{ inputs.setup }}
         run: |
           if [ "$SETUP" = true ]; then

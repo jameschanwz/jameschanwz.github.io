@@ -17,19 +17,13 @@ const text = content => [{ type: 'text', text: { content } }]
 const field = name => keys[name] || name.toLowerCase()
 const typeOf = spec => Array.isArray(spec) ? 'select' : spec
 
-function schema(app) {
-  return Object.fromEntries(Object.entries(app.fields).map(([name,spec]) =>
-    [name, Array.isArray(spec) ? { select: { options: spec.map(name => ({ name })) } } : { [spec]: {} }]
-  ))
-}
-
-function encode(app,row) {
+function encode(app,row,options) {
   return Object.fromEntries(Object.entries(app.fields).map(([name,spec]) => {
     const value = row[field(name)]
     const type = typeOf(spec)
     if (type === 'checkbox') return [name, { checkbox: true }]
     if (type === 'number') return [name, { number: value ?? null }]
-    if (type === 'select') return [name, { select: { name: value } }]
+    if (type === 'select') return [name, { select: { name: options.find(o => o.name.toLowerCase() === value)?.name ?? value } }]
     return [name, { [type]: value ? text(value) : [] }]
   }))
 }
@@ -42,8 +36,8 @@ function decode(app,page) {
     if (property?.type !== type) throw Error(app.title + ' needs column ' + name)
     const value = property[type]
     if (type === 'checkbox') continue
-    if (Array.isArray(spec) && !spec.includes(value?.name)) throw Error('Invalid ' + name)
-    row[field(name)] = type === 'select' ? value.name : type === 'number' ? value :
+    if (Array.isArray(spec) && !spec.includes(value?.name?.toLowerCase())) throw Error('Invalid ' + name)
+    row[field(name)] = type === 'select' ? value.name.toLowerCase() : type === 'number' ? value :
       value.map(part => part.plain_text).join('').trim()
   }
   if (!row.name) throw Error('Missing name in ' + app.title)
@@ -73,40 +67,46 @@ async function notion(path,body) {
   throw Error('Notion rate limit')
 }
 
-export async function sync(parent, setup, api = notion) {
-  async function list(path,body) {
+export function databaseId(raw) {
+  const id = raw.split(/[?#]/)[0].replace(/[-/]/g,'').match(/[a-f0-9]{32}$/i)?.[0]
+  if (!id) throw Error('Configure NOTION_DATABASE_ID with the database URL or ID')
+  return id
+}
+
+export async function sync(database, setup, api = notion) {
+  const db = await api('databases/'+databaseId(database))
+  if (db.data_sources.length !== 1) throw Error('Expected one Yishun data source')
+  const id = db.data_sources[0].id
+  const {properties} = await api('data_sources/'+id)
+  for (const [name,spec] of Object.entries(app.fields)) {
+    if (properties[name]?.type !== typeOf(spec)) throw Error('Check column '+name+' (expected '+typeOf(spec)+')')
+  }
+  async function list(body) {
     const rows = []
     let cursor
     do {
-      const page = body ? await api(path,{...body,start_cursor:cursor}) :
-        await api(path + (cursor ? '?start_cursor='+encodeURIComponent(cursor) : ''))
+      const page = await api('data_sources/'+id+'/query',{...body,start_cursor:cursor})
       rows.push(...page.results)
       cursor = page.next_cursor
     } while (cursor)
     return rows
   }
-  const children = await list('blocks/'+parent+'/children')
-  const matches = children.filter(block => block.child_database?.title === app.title)
-  if (matches.length>1 || (!matches.length && !setup)) throw Error('Check database name for '+app.title)
-  const db = matches.length ? await api('databases/'+matches[0].id) :
-    await api('databases',{parent:{type:'page_id',page_id:parent},title:text(app.title),
-      initial_data_source:{properties:schema(app)}})
-  if (db.data_sources.length !== 1) throw Error('Expected one data source for '+app.title)
-  const id = db.data_sources[0].id
-  const query = 'data_sources/'+id+'/query'
   if (setup) {
     const original = readFileSync(app.path,'utf8')
     const source = runInNewContext(original+'\nPLACES',{}, {timeout:1000})
-    const existing = (await list(query,{})).map(page => decode(app,page))
+    const existing = (await list({})).map(({properties:p}) => ({
+      name: p.Name.title.map(t => t.plain_text).join('').trim(),
+      lat: p.Latitude.number, lng: p.Longitude.number
+    }))
     const identity = row => JSON.stringify([row.name,row.lat,row.lng])
     const seen = new Set(existing.map(identity))
     for (const row of source) {
       if (seen.has(identity(row))) continue
-      await api('pages',{parent:{type:'data_source_id',data_source_id:id},properties:encode(app,row)})
+      await api('pages',{parent:{type:'data_source_id',data_source_id:id},properties:encode(app,row,properties.Type.select.options)})
       seen.add(identity(row))
     }
   }
-  const pages = await list(query,{filter:{property:'Publish',checkbox:{equals:true}},
+  const pages = await list({filter:{property:'Publish',checkbox:{equals:true}},
     sorts:[{timestamp:'created_time',direction:'ascending'}]})
   const rows = pages.filter(p => p.properties.Publish?.checkbox === true).map(p => decode(app,p))
   if (!rows.length) throw Error('Refusing to empty '+app.title)
@@ -117,8 +117,6 @@ export async function sync(parent, setup, api = notion) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const raw = process.env.NOTION_PARENT_PAGE || ''
-  const parent = raw.split(/[?#]/)[0].replace(/[-/]/g,'').match(/[a-f0-9]{32}$/i)?.[0]
-  if (!parent || !process.env.NOTION_TOKEN) throw Error('Configure NOTION_PARENT_PAGE and NOTION_TOKEN in Actions secrets')
-  await sync(parent,process.argv.includes('--setup'))
+  if (!process.env.NOTION_TOKEN) throw Error('Configure NOTION_TOKEN in Actions secrets')
+  await sync(process.env.NOTION_DATABASE_ID || '',process.argv.includes('--setup'))
 }
