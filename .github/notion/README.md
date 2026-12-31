@@ -1,3 +1,11 @@
+# The Proteus Files
+
+Share the private database titled The Proteus Files with the read-only connection used by NOTION_TOKEN. Give it a unique title within that connection. Columns are Name (title), Deck (select), Description (text) and Publish (checkbox). Only checked cards go to the public site. Keep at least one card per deck and a unique name within each deck.
+
+Use GitHub Actions as the Pages source. Run **Publish site with Proteus cards from Notion** on main to refresh the website after edits. Main branch pushes and manual Yishun updates reuse the last public deck from the site without querying the Proteus database. An invalid or unavailable published file stops the build. A failed manual refresh leaves the previous deployment in place. Draws and history stay in the browser. The generated cards.js is public in the deployed site and Pages artifact, and is never committed by this workflow. Older commits still contain historical decks.
+
+For local development copy the site into _site, then run node .github/notion/proteus.mjs with NOTION_TOKEN set and serve _site. Run node .github/notion/proteus-test.mjs for offline validation.
+
 # Yishun Coffee & Playgrounds
 
 1. Use the existing Yishun database. Connect an internal integration with Read content and Insert content access to this database.

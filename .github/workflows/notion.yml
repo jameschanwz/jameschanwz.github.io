@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
+  id-token: write
 concurrency:
   group: notion-yishun
   cancel-in-progress: false
@@ -17,8 +18,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Import or download public records
@@ -32,7 +33,7 @@ jobs:
           else
             node .github/notion/sync.mjs
           fi
-      - name: Update app data and request a Pages build
+      - name: Update Yishun map data
         if: ${{ !inputs.setup }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,6 +45,9 @@ jobs:
             git commit -m 'Sync published Yishun locations from Notion'
             git push origin HEAD:main
           fi
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq .commit)" != "$(git rev-parse HEAD)" ]; then
-            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
-          fi
+  publish:
+    needs: sync
+    if: ${{ !inputs.setup }}
+    uses: ./.github/workflows/pages.yml
+    with:
+      reuse_deck: true

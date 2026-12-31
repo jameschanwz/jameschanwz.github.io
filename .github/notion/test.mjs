@@ -38,8 +38,9 @@ try {
   const old = read()
   await sync(url,true,api)
   await sync(url,true,api)
-  assert.equal(map.length,4)
-  assert.deepEqual(map.map(p=>p.properties.Type.select.name),['Coffee','Coffee','Playground','Playground'])
+  const expected = JSON.parse(old.split('const PLACES = ')[1].split(';\n').slice(0,-1).join(';\n'))
+  assert.equal(map.length,expected.length)
+  assert.deepEqual(map.map(p=>p.properties.Type.select.name.toLowerCase()),expected.map(p=>p.type))
   assert.equal(read(),old)
   map[0].properties.Rating.number = 9
   await assert.rejects(sync(url,false,api), /Ratings/)
@@ -48,9 +49,9 @@ try {
   map[1].properties.Publish.checkbox = false
   await sync(url,false,api)
   const updated = read()
-  assert.doesNotMatch(updated,/Blk 461/)
+  assert(!updated.includes(JSON.stringify(expected[1].name)))
   assert.match(updated,/"rating": 5/)
-  assert.match(updated,/Everspring Park/)
+  assert(updated.includes(JSON.stringify(expected[0].name)))
   await sync(url,false,api)
   assert.equal(read(),updated)
   map.forEach(row=>row.properties.Publish.checkbox=false)
