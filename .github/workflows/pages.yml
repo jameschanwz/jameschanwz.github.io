@@ -1,5 +1,7 @@
 name: Publish site with Proteus cards from Notion
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -14,8 +16,20 @@ concurrency:
   group: publish-site
   cancel-in-progress: false
 jobs:
+  source:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.check.outputs.mode }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
   build:
-    if: github.ref == 'refs/heads/main'
+    needs: source
+    if: github.ref == 'refs/heads/main' && needs.source.outputs.mode == 'workflow'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

@@ -16,6 +16,8 @@ concurrency:
 jobs:
   sync:
     if: github.ref == 'refs/heads/main'
+    outputs:
+      source: ${{ steps.source.outputs.mode }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -45,9 +47,20 @@ jobs:
             git commit -m 'Sync published Yishun locations from Notion'
             git push origin HEAD:main
           fi
+      - name: Check Pages publishing source
+        id: source
+        if: ${{ !inputs.setup }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [ "$mode" = legacy ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq .commit)" != "$(git rev-parse HEAD)" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
   publish:
     needs: sync
-    if: ${{ !inputs.setup }}
+    if: needs.sync.outputs.source == 'workflow'
     uses: ./.github/workflows/pages.yml
     with:
       reuse_deck: true
