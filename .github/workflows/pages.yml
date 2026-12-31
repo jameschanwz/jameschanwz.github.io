@@ -1,7 +1,5 @@
 name: Publish site with Proteus cards from Notion
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
   workflow_call:
     inputs:
