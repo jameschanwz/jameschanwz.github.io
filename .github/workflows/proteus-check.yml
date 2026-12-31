@@ -1,0 +1,16 @@
+name: Check Proteus database access
+on:
+  push:
+    branches: [proteus-notion]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: mkdir -p _site/apps/daycraft && node .github/notion/proteus.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
