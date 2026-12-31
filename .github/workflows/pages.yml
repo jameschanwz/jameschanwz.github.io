@@ -4,6 +4,10 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      reuse_deck:
+        type: boolean
+        required: true
 permissions:
   contents: read
   pages: write
@@ -25,7 +29,11 @@ jobs:
           node-version: 24
       - run: node .github/notion/proteus-test.mjs
       - run: mkdir _site && cp -R apps index.html CNAME "Claude outputs" _site/
-      - name: Read published cards into the deployment only
+      - name: Keep current Proteus cards on independent site updates
+        if: github.event_name == 'push' || inputs.reuse_deck
+        run: node .github/notion/reuse-deck.mjs
+      - name: Refresh Proteus only on direct manual dispatch
+        if: github.event_name == 'workflow_dispatch' && !inputs.reuse_deck
         run: node .github/notion/proteus.mjs
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}

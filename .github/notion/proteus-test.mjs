@@ -20,3 +20,10 @@ rows.pop()
 rows[2].properties.Publish.checkbox=false
 await assert.rejects(readDecks(api),/No published/)
 await assert.rejects(readDecks(async()=>({results:[]})),/Share exactly/)
+
+import { validateDeck } from './reuse-deck.mjs'
+const sample = [{name:'Example',line:'Example text'}]
+const published = 'const decks = '+JSON.stringify({Persona:sample,Relic:sample,Quest:sample})+';\n'
+assert.equal(validateDeck(published),published)
+assert.throws(()=>validateDeck(published.trim()+'bad()'))
+assert.throws(()=>validateDeck('const decks = {};'))

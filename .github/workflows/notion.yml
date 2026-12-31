@@ -49,5 +49,5 @@ jobs:
     needs: sync
     if: ${{ !inputs.setup }}
     uses: ./.github/workflows/pages.yml
-    secrets:
-      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+    with:
+      reuse_deck: true
