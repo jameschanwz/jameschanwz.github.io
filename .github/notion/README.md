@@ -1,10 +1,10 @@
 # The Proteus Files
 
-Share the private database titled The Proteus Files with the read-only connection used by NOTION_TOKEN. Give it a unique title within that connection. Columns are Name (title), Deck (select), Description (text) and Publish (checkbox). Only checked cards go to the public site. Keep at least one card per deck and a unique name within each deck.
+Share the database titled The Proteus Files with the read-only connection used by NOTION_TOKEN. Each published row needs a unique File No. (text), Name (title), Description (text) and one Notion upload in Image (PNG, JPEG or WebP). Lore is optional text. Deck is ignored. Check Publish only for public cards. Uncheck it to keep a draft. Keep at least one active card.
 
-Use GitHub Actions as the Pages source. Run **Publish site with Proteus cards from Notion** on main to refresh the website after edits. Main branch pushes and manual Yishun updates reuse the last public deck from the site without querying the Proteus database. An invalid or unavailable published file stops the build. A failed manual refresh leaves the previous deployment in place. Draws and history stay in the browser. The generated cards.js is public in the deployed site and Pages artifact, and is never committed by this workflow. Older commits still contain historical decks.
+Run **Publish site with Proteus cards from Notion** on main after edits. The first deployment also reads Notion when files.json is absent. The build copies published artwork and a public files.json manifest to the Pages artifact, excluding private links and credentials. Subsequent main pushes and Yishun updates reuse the live files. An invalid build leaves the last deployment in place. History stays in the browser.
 
-For local development copy the site into _site, then run node .github/notion/proteus.mjs with NOTION_TOKEN set and serve _site. Run node .github/notion/proteus-test.mjs for offline validation.
+For local development copy apps, index.html and CNAME into _site, run node .github/notion/proteus.mjs with NOTION_TOKEN set and serve _site. Run node .github/notion/proteus-test.mjs for offline validation.
 
 # Yishun Coffee & Playgrounds
 

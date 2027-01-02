@@ -1,9 +1,12 @@
 import { writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { notion } from './api.mjs'
 
 const title = 'The Proteus Files'
-const text = parts => parts.map(part => part.plain_text).join('').trim()
+const text = parts => (parts || []).map(part => part.plain_text).join('').trim()
+const target = '_site/apps/daycraft/'
+export const live = 'https://jameschanwz.com/apps/daycraft/'
 
 async function list(api,path,body) {
   const rows = []
@@ -16,7 +19,7 @@ async function list(api,path,body) {
   return rows
 }
 
-export async function readDecks(api = notion) {
+export async function readCards(api = notion) {
   const sources = await list(api,'search',{
     query: title, filter: {property:'object',value:'data_source'}
   })
@@ -25,25 +28,47 @@ export async function readDecks(api = notion) {
   const rows = await list(api,'data_sources/'+matches[0].id+'/query',{
     filter: {property:'Publish',checkbox:{equals:true}}
   })
-  const decks = {Persona:[], Relic:[], Quest:[]}
-  for (const {properties:p} of rows) {
-    if (p.Publish?.checkbox !== true) continue
-    const role = p.Deck?.select?.name
-    const name = text(p.Name.title)
-    const line = text(p.Description.rich_text)
-    if (!Object.hasOwn(decks,role) || !name || !line) throw Error('Check Deck, Name and Description on published cards.')
-    if (decks[role].some(card => card.name === name)) throw Error('Duplicate card in '+role)
-    decks[role].push({ name,line })
+  return rows.filter(row=>row.properties.Publish?.checkbox === true).map(({properties:p})=>{
+    const files = p.Image?.files
+    if (files?.length !== 1 || files[0].type !== 'file') throw Error('Upload one image per published card in Notion.')
+    const url = new URL(files[0].file.url)
+    if (url.protocol !== 'https:' || !/\.(amazonaws\.com|notion\.so|notion\.com|notion-static\.com)$/.test(url.hostname))
+      throw Error('Expected a Notion-hosted image')
+    return {number:text(p['File No.']?.rich_text),name:text(p.Name.title),
+      line:text(p.Description?.rich_text),lore:text(p.Lore?.rich_text),url}
+  })
+}
+
+export function filename(bytes) {
+  const magic = bytes.subarray(0,12).toString('hex')
+  let ext
+  if (magic.startsWith('89504e470d0a1a0a')) ext = 'png'
+  else if (magic.startsWith('ffd8ff')) ext = 'jpg'
+  else if (/^52494646.{8}57454250/.test(magic)) ext = 'webp'
+  else throw Error('Use PNG, JPEG or WebP artwork')
+  return createHash('sha256').update(bytes).digest('hex')+'.'+ext
+}
+
+export async function build(cards, download = fetch, write = writeFileSync) {
+  if (!Array.isArray(cards) || !cards.length) throw Error('No published cards')
+  const result = []
+  for (const {number,name,line,lore,url,image} of cards) {
+    if (![number,name,line].every(value=>typeof value==='string' && value.trim()) ||
+        typeof lore!=='string' || result.some(c=>c.number===number))
+      throw Error('Check unique File No., Name and Description on published cards')
+    if (!url && !/^[a-f0-9]{64}\.(png|jpg|webp)$/.test(image)) throw Error('Invalid image path')
+    const response = await download(url || live+image,{redirect:'error',signal:AbortSignal.timeout(30000)})
+    if (!response.ok) throw Error('Artwork download failed: '+response.status)
+    const bytes = Buffer.from(await response.arrayBuffer())
+    const file = filename(bytes)
+    if (!url && file !== image) throw Error('Image does not match published file')
+    write(target+file,bytes)
+    result.push({number,name,line,lore,image:file})
   }
-  for (const [role,cards] of Object.entries(decks)) {
-    if (!cards.length) throw Error('No published cards for '+role)
-    cards.sort((a,b) => a.name.localeCompare(b.name,'en'))
-    console.log(role,cards.length)
-  }
-  return decks
+  write(target+'files.json',JSON.stringify(result))
+  console.log(result.length,'illustrated cards ready')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const decks = await readDecks()
-  writeFileSync('_site/apps/daycraft/cards.js','const decks = '+JSON.stringify(decks)+';\n')
+  await build(await readCards())
 }

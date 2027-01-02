@@ -42,10 +42,11 @@ jobs:
       - run: node .github/notion/proteus-test.mjs
       - run: mkdir _site && cp -R apps index.html CNAME "Claude outputs" _site/
       - name: Keep current Proteus cards on independent site updates
+        id: reuse
         if: github.event_name == 'push' || inputs.reuse_deck
         run: node .github/notion/reuse-deck.mjs
-      - name: Refresh Proteus only on direct manual dispatch
-        if: github.event_name == 'workflow_dispatch' && !inputs.reuse_deck
+      - name: Refresh Proteus on first deployment or manual request
+        if: success() && (steps.reuse.outputs.bootstrap == 'true' || (github.event_name == 'workflow_dispatch' && !inputs.reuse_deck))
         run: node .github/notion/proteus.mjs
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}

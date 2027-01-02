@@ -2,133 +2,49 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#09151f">
+<meta name="theme-color" content="#faf6eb">
 <title>The Proteus Files — Daily Briefing</title>
+<link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="files.css">
 <body>
 <header>
-  <div class="unit">
-    <svg viewBox="0 0 60 50" aria-hidden="true">
-      <path d="M5 26Q30 3 55 26Q30 49 5 26ZM30 1V12M18 5L22 13M42 5L38 13M9 12L15 17M51 12L45 17M17 41Q30 49 43 41"/>
-      <circle cx="30" cy="26" r="10"/><circle cx="30" cy="26" r="4" fill="currentColor"/>
-    </svg>
-    <span>Proteus <span>Division</span></span>
-  </div>
+  <div class="unit"><img src="mark.svg" alt="">Proteus Files</div>
   <nav>
-    <button onclick="historyView()"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></svg>Archive</button>
-    <button onclick="help()"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Field guide</button>
+    <button id="archive"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></svg>Archive</button>
+    <button id="guide"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Field guide</button>
   </nav>
 </header>
 <main>
-  <div class="meta">Daily briefing <span>◆</span> <time id="date"></time></div>
-  <h1>The Proteus Files</h1>
-  <p id="instruction"></p>
-  <div id="stage" aria-live="polite"></div>
-  <footer><span id="count"></span><div id="progress" aria-hidden="true"></div><span>Resets at midnight</span></footer>
+  <section aria-live="polite">
+    <div class="date"><time></time></div>
+    <h1>Daily <br>briefing<span>.</span></h1>
+    <p id="intro">Draw one card to set the direction for your day.</p>
+    <blockquote hidden></blockquote>
+    <button class="primary" disabled><span>Declassify file</span><svg viewBox="0 0 24 24"><path d="M2 12h19M14 5l7 7-7 7"/></svg></button>
+  </section>
+  <div class="stage">
+    <button id="card" disabled aria-label="Reveal today's card">
+      <span class="back">
+        <span class="edge">Proteus Files</span>
+        <svg class="seal" viewBox="-160 -160 320 320" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width=".8">
+            <circle r="135"/><circle r="118"/><circle r="88" stroke-dasharray="2 5"/>
+            <g id="ticks"></g>
+            <path d="M-151 0H151M0-151V151M-102-102L102 102M102-102L-102 102" opacity=".55"/>
+            <circle r="69"/><circle r="61"/>
+          </g>
+          <path fill="#faf6eb" d="M-103 0Q0-95 103 0Q0 95-103 0"/>
+          <circle r="41" fill="#062955"/>
+          <circle r="36" fill="none" stroke="currentColor"/>
+          <path d="M0-31L13 23L0 12L-13 23Z" fill="#ff571f"/>
+        </svg>
+        <span class="edge">Classified</span>
+      </span>
+      <img id="art" hidden alt="">
+    </button>
+  </div>
 </main>
-<dialog aria-labelledby="heading"><button aria-label="Close" onclick="this.parentNode.close()">×</button><div id="info"></div></dialog>
-<script src="cards.js"></script>
-<script>
-const key = 'daycraft.threeDecks'
-const today = () => new Date().toLocaleDateString('sv-SE')
-const historyData = () => JSON.parse(localStorage.getItem(key) || '{}')
-const roles = ["Persona", "Relic", "Quest"]
-let day
-
-function describe(card, container, tag) {
-  if (card.role) {
-    const label = document.createElement('span')
-    label.className = 'role'
-    label.textContent = card.role
-    container.append(label)
-  }
-  const title = document.createElement(tag)
-  title.textContent = card.name
-  const line = document.createElement('p')
-  line.textContent = card.line
-  container.append(title, line)
-}
-
-function render(revealed) {
-  day = today()
-  date.textContent = new Date().toLocaleDateString('en-GB', {
-    month:'short', day:'numeric', year:'numeric'
-  })
-  const cards = historyData()[day] || []
-  const complete = cards.length === roles.length
-  instruction.textContent = complete ? 'All files open. Your next briefing arrives at midnight.' :
-    'Open each file to reveal your persona, relic and quest for the day.'
-  count.textContent = cards.length + ' / 3 files open'
-  progress.innerHTML = roles.map((_,i) => i < cards.length ? '<i class="filled"></i>' : '<i></i>').join('')
-  stage.replaceChildren()
-  roles.forEach((role,k) => {
-    const card = cards.find(item => item.role === role)
-    const face = document.createElement(card ? 'article' : 'button')
-    face.style.setProperty('--position', (50*k)+'%')
-    face.innerHTML = `<span class="serial">File 0${k+1}</span>
-      <span class="plate" aria-hidden="true"><span class="image"></span></span>`
-    if (card) {
-      describe(card, face, 'h2')
-      if (role === revealed) {
-        face.className = 'revealed'
-        face.tabIndex = -1
-      }
-    } else {
-      face.setAttribute('aria-label','Open '+role+' file')
-      face.insertAdjacentHTML('beforeend', `
-        <span class="title">${role}</span>
-        <span class="desc">${['A trait to embody','A tactic to try','A goal to achieve'][k]}</span>
-        <span class="action">Open file <span aria-hidden="true">→</span></span>`)
-      face.onclick = () => draw(role)
-    }
-    stage.append(face)
-  })
-  stage.querySelector('.revealed')?.focus({preventScroll:true})
-}
-
-function draw(role) {
-  const records = historyData()
-  const spread = records[day] || []
-  if (day !== today() || spread.some(card => card.role === role)) return render()
-  const pool = decks[role]
-  if (!pool?.length) return show('Deck incomplete', '<p>Add a card to this deck in cards.js.</p>')
-  const previous = Object.keys(records).filter(d => d < day).sort().pop()
-  const last = records[previous]?.find(card => card.role === role)
-  const fresh = pool.filter(card => card.name !== last?.name)
-  const choices = fresh.length ? fresh : pool
-  const card = choices[Math.floor(Math.random() * choices.length)]
-  spread.push({ ...card, role })
-  records[day] = spread
-  localStorage.setItem(key, JSON.stringify(records))
-  render(role)
-}
-
-function show(title,html) {
-  info.innerHTML = '<h2 id=heading>'+title+'</h2>'+html
-  document.querySelector('dialog').showModal()
-}
-function help() {
-  show('Field guide','<p>In Greek myth, Proteus could change his shape at will. Each morning you get three files to explore a different way of moving through the day. Open them in any order, one at a time.<b>Persona</b>A tarot archetype from the Major Arcana highlights a quality to bring out today.<b>Relic</b>A tool or tactic to try when the moment fits.<b>Quest</b>A concrete goal to reach before bedtime.<br><br>The cards stay until local midnight. This browser keeps your past draws.</p>')
-}
-function historyView() {
-  const legacy = JSON.parse(localStorage.getItem('daycraft.spreads') || '{}')
-  const records = historyData()
-  show('Archive','')
-  for (const d of [...new Set([...Object.keys(records), ...Object.keys(legacy)])].sort().reverse()) {
-    const group = document.createElement('section')
-    group.textContent = d
-    records[d]?.forEach(card => describe(card,group,'b'))
-    if (legacy[d]) {
-      const heading = document.createElement('b')
-      heading.textContent = 'Earlier persona draw'
-      group.append(heading)
-      legacy[d].forEach(card => describe(card,group,'b'))
-    }
-    info.append(group)
-  }
-  if (!info.querySelector("section")) info.append('Your first draw will appear here.')
-}
-render()
-setInterval(() => { if (day !== today()) render() },1000)
-onstorage = render
-</script></html>
+<footer><span id="status">File sealed</span><span>Resets at local midnight</span></footer>
+<dialog aria-labelledby="heading"><form method="dialog"><button aria-label="Close">×</button></form><h2 id="heading"></h2><div id="info"></div></dialog>
+<script src="app.js"></script>
+</body></html>

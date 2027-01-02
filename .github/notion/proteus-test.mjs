@@ -1,29 +1,27 @@
 import assert from 'node:assert/strict'
-import { readDecks } from './proteus.mjs'
-
-function card(role,name,publish=true) {
-  return {properties:{Name:{title:[{plain_text:name}]},Deck:{select:{name:role}},
-    Description:{rich_text:[{plain_text:'First '},{plain_text:'line'}]},Publish:{checkbox:publish}}}
-}
-const rows = [card('Persona','A'),card('Relic','B'),card('Quest','C'),card('Quest','Draft',false)]
-async function api(path,body) {
-  if (path === 'search') return {results:[{id:'cards',title:[{plain_text:'The Proteus Files'}]}]}
-  assert.equal(path,'data_sources/cards/query')
+import { readCards,build } from './proteus.mjs'
+const rich_text = [{plain_text:'Example'}]
+const example = {properties:{
+  Name:{title:rich_text},Description:{rich_text},'File No.':{rich_text},
+  Publish:{checkbox:true},Image:{files:[{type:'file',file:{url:'https://s3.amazonaws.com/image?temporary'}}]}
+}}
+async function api(path,body){
+  if (path==='search') return {results:[{id:'db',title:[{plain_text:'The Proteus Files'}]}]}
   assert.equal(body.filter.property,'Publish')
-  if (!body.start_cursor) return {results:rows.slice(0,2),next_cursor:'next'}
-  return {results:rows.slice(2)}
+  return body.start_cursor ? {results:[example]} :
+    {results:[{properties:{Publish:{checkbox:false}}}],next_cursor:'next'}
 }
-assert.deepEqual((await readDecks(api)).Quest,[{name:'C',line:'First line'}])
-rows.push(rows[0])
-await assert.rejects(readDecks(api),/Duplicate/)
-rows.pop()
-rows[2].properties.Publish.checkbox=false
-await assert.rejects(readDecks(api),/No published/)
-await assert.rejects(readDecks(async()=>({results:[]})),/Share exactly/)
-
-import { validateDeck } from './reuse-deck.mjs'
-const sample = [{name:'Example',line:'Example text'}]
-const published = 'const decks = '+JSON.stringify({Persona:sample,Relic:sample,Quest:sample})+';\n'
-assert.equal(validateDeck(published),published)
-assert.throws(()=>validateDeck(published.trim()+'bad()'))
-assert.throws(()=>validateDeck('const decks = {};'))
+const cards=await readCards(api)
+assert.equal(cards.length,1)
+const result={}
+const run = rows=>build(rows,async()=>new Response(Buffer.from('89504e470d0a1a0a','hex')),(path,data)=>result[path]=data)
+await run(cards)
+const json=result['_site/apps/daycraft/files.json']
+assert(!json.includes('temporary'))
+const published=JSON.parse(json)
+await run(published)
+await assert.rejects(run([]),/No published/)
+await assert.rejects(run([...cards,...cards]),/unique/)
+await assert.rejects(run([{...published[0],image:'../bad'}]),/Invalid/)
+example.properties.Image.files=[]
+await assert.rejects(readCards(api),/Upload one/)
